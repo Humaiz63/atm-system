@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NovaBank Smart ATM</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="atm-shell">
+    <header class="atm-topbar">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <div>
+          <h1>NOVABANK</h1>
+          <p>24/7 SMART ATM TERMINAL</p>
+        </div>
+      </div>
+      <div class="topbar-status">
+        <span class="status-pill"><span class="pulse"></span> ONLINE</span>
+        <button id="resetDemoBtn" class="ghost-btn" title="Reset demo accounts to initial state">Reset Demo</button>
+      </div>
+    </header>
+
+    <main class="atm-body">
+      <!-- Left: ATM Screen -->
+      <section class="screen-bezel">
+        <div class="screen" id="atmScreen">
+          <!-- Login / Card Insert View -->
+          <div id="loginView" class="view active">
+            <div class="welcome-banner">
+              <div class="chip-icon"></div>
+              <h2>Insert Card &amp; Enter PIN</h2>
+              <p>Select a demo card below or enter your account number</p>
+            </div>
+
+            <div class="demo-cards">
+              <button class="demo-card" data-acc="1001" data-pin="1234">
+                <span class="card-tag">VISA DEBIT</span>
+                <strong>Ali Khan</strong>
+                <span>Acc #1001 &bull; PIN: 1234</span>
+              </button>
+              <button class="demo-card" data-acc="1002" data-pin="5678">
+                <span class="card-tag">MASTERCARD</span>
+                <strong>Sara Ahmed</strong>
+                <span>Acc #1002 &bull; PIN: 5678</span>
+              </button>
+            </div>
+
+            <div class="login-inputs">
+              <div class="field">
+                <label for="accInput">Account Number</label>
+                <input id="accInput" type="text" inputmode="numeric" placeholder="e.g. 1001" maxlength="8" />
+              </div>
+              <div class="field">
+                <label for="pinInput">4-Digit PIN</label>
+                <input id="pinInput" type="password" inputmode="numeric" placeholder="••••" maxlength="4" />
+              </div>
+            </div>
+
+            <p id="loginError" class="error-msg" aria-live="polite"></p>
+            <button id="loginBtn" class="primary-btn">Access Account</button>
+          </div>
+
+          <!-- Dashboard View -->
+          <div id="dashboardView" class="view">
+            <div class="dash-header">
+              <div>
+                <span class="muted">Welcome back,</span>
+                <h2 id="holderName">Account Holder</h2>
+                <span class="acc-badge" id="accBadge">Acc #1001</span>
+              </div>
+              <button id="logoutBtn" class="danger-outline-btn">Eject Card</button>
+            </div>
+
+            <div class="balance-card">
+              <div class="balance-top">
+                <span class="muted">Available Balance</span>
+                <span class="currency-tag">PKR</span>
+              </div>
+              <div class="balance-amount" id="balanceDisplay">Rs 0.00</div>
+              <div class="limit-bar-wrap">
+                <div class="limit-labels">
+                  <span>Daily Withdraw Limit</span>
+                  <span id="limitText">Rs 0 / Rs 50,000</span>
+                </div>
+                <div class="limit-bar"><div id="limitFill" class="limit-fill"></div></div>
+              </div>
+            </div>
+
+            <div class="action-grid">
+              <button class="action-tile" data-panel="fastCashPanel">
+                <span class="tile-icon">⚡</span>
+                <span>Fast Cash</span>
+              </button>
+              <button class="action-tile" data-panel="depositPanel">
+                <span class="tile-icon">💵</span>
+                <span>Deposit</span>
+              </button>
+              <button class="action-tile" data-panel="withdrawPanel">
+                <span class="tile-icon">🏧</span>
+                <span>Withdraw</span>
+              </button>
+              <button class="action-tile" data-panel="transferPanel">
+                <span class="tile-icon">🔁</span>
+                <span>Transfer</span>
+              </button>
+              <button class="action-tile" data-panel="statementPanel">
+                <span class="tile-icon">📄</span>
+                <span>Statement</span>
+              </button>
+              <button class="action-tile" data-panel="pinPanel">
+                <span class="tile-icon">🔐</span>
+                <span>Change PIN</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Sub-Panels -->
+          <div id="fastCashPanel" class="view panel-view">
+            <div class="panel-head">
+              <button class="back-btn" data-back="dashboardView">&larr; Back</button>
+              <h3>Fast Cash</h3>
+            </div>
+            <p class="muted">Select an instant withdrawal amount:</p>
+            <div class="fast-cash-grid">
+              <button class="fc-btn" data-amount="500">Rs 500</button>
+              <button class="fc-btn" data-amount="1000">Rs 1,000</button>
+              <button class="fc-btn" data-amount="2000">Rs 2,000</button>
+              <button class="fc-btn" data-amount="5000">Rs 5,000</button>
+              <button class="fc-btn" data-amount="10000">Rs 10,000</button>
+              <button class="fc-btn" data-amount="20000">Rs 20,000</button>
+            </div>
+            <p id="fastCashMsg" class="status-msg"></p>
+          </div>
+
+          <div id="depositPanel" class="view panel-view">
+            <div class="panel-head">
+              <button class="back-btn" data-back="dashboardView">&larr; Back</button>
+              <h3>Deposit Cash</h3>
+            </div>
+            <div class="field">
+              <label for="depositAmount">Amount (Rs)</label>
+              <input id="depositAmount" type="number" min="1" step="1" placeholder="Enter amount to deposit" />
+            </div>
+            <button id="depositSubmitBtn" class="primary-btn">Confirm Deposit</button>
+            <p id="depositMsg" class="status-msg"></p>
+          </div>
+
+          <div id="withdrawPanel" class="view panel-view">
+            <div class="panel-head">
+              <button class="back-btn" data-back="dashboardView">&larr; Back</button>
+              <h3>Withdraw Cash</h3>
+            </div>
+            <div class="field">
+              <label for="withdrawAmount">Amount (Rs)</label>
+              <input id="withdrawAmount" type="number" min="1" step="1" placeholder="Enter amount to withdraw" />
+            </div>
+            <button id="withdrawSubmitBtn" class="primary-btn">Dispense Cash</button>
+            <p id="withdrawMsg" class="status-msg"></p>
+          </div>
+
+          <div id="transferPanel" class="view panel-view">
+            <div class="panel-head">
+              <button class="back-btn" data-back="dashboardView">&larr; Back</button>
+              <h3>Fund Transfer</h3>
+            </div>
+            <div class="field">
+              <label for="transferAcc">Recipient Account Number</label>
+              <input id="transferAcc" type="text" inputmode="numeric" placeholder="e.g. 1002" />
+            </div>
+            <div class="field">
+              <label for="transferAmount">Amount (Rs)</label>
+              <input id="transferAmount" type="number" min="1" step="1" placeholder="Enter transfer amount" />
+            </div>
+            <button id="transferSubmitBtn" class="primary-btn">Send Money</button>
+            <p id="transferMsg" class="status-msg"></p>
+          </div>
+
+          <div id="statementPanel" class="view panel-view">
+            <div class="panel-head">
+              <button class="back-btn" data-back="dashboardView">&larr; Back</button>
+              <h3>Mini Statement</h3>
+            </div>
+            <div id="statementList" class="statement-list"></div>
+          </div>
+
+          <div id="pinPanel" class="view panel-view">
+            <div class="panel-head">
+              <button class="back-btn" data-back="dashboardView">&larr; Back</button>
+              <h3>Change PIN</h3>
+            </div>
+            <div class="field">
+              <label for="oldPinInput">Current PIN</label>
+              <input id="oldPinInput" type="password" inputmode="numeric" maxlength="4" placeholder="••••" />
+            </div>
+            <div class="field">
+              <label for="newPinInput">New 4-Digit PIN</label>
+              <input id="newPinInput" type="password" inputmode="numeric" maxlength="4" placeholder="••••" />
+            </div>
+            <button id="pinSubmitBtn" class="primary-btn">Update PIN</button>
+            <p id="pinMsg" class="status-msg"></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right: Physical Keypad & Slots -->
+      <aside class="hardware-panel">
+        <div class="keypad-wrap">
+          <div class="keypad-label">ENCRYPTED PIN PAD</div>
+          <div class="keypad" id="keypad">
+            <button class="key" data-key="1">1</button>
+            <button class="key" data-key="2">2</button>
+            <button class="key" data-key="3">3</button>
+            <button class="key" data-key="4">4</button>
+            <button class="key" data-key="5">5</button>
+            <button class="key" data-key="6">6</button>
+            <button class="key" data-key="7">7</button>
+            <button class="key" data-key="8">8</button>
+            <button class="key" data-key="9">9</button>
+            <button class="key key-fn key-clear" data-key="CLEAR">CLR</button>
+            <button class="key" data-key="0">0</button>
+            <button class="key key-fn key-back" data-key="BACK">&larr;</button>
+          </div>
+        </div>
+
+        <div class="hardware-slots">
+          <div class="slot-box">
+            <span class="slot-title">CARD READER</span>
+            <div class="slot-slit" id="cardSlot">
+              <span class="slot-led" id="cardLed"></span>
+            </div>
+          </div>
+          <div class="slot-box">
+            <span class="slot-title">CASH DISPENSER</span>
+            <div class="dispenser-tray" id="cashTray">
+              <span id="cashTrayText">READY</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="receipt-preview" id="receiptBox">
+          <div class="receipt-head">
+            <span>LAST RECEIPT</span>
+            <button id="printReceiptBtn" class="ghost-btn">Print</button>
+          </div>
+          <pre id="receiptContent">No transaction yet.</pre>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
